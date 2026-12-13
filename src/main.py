@@ -75,5 +75,54 @@ def run_block_1():
     plt.savefig("graphics/block1_chi2_fit.png", dpi=300)
     plt.close()
 
+# =============================================================================
+# БЛОК 2: Варіант 2 (А/В тест QuickSort vs MergeSort та парна регресія)
+# =============================================================================
+def run_block_2():
+    print("=== БЛОК 2: Варіант 2 (QuickSort vs MergeSort та парна регресія) ===")
+    alpha = 0.05
+    # Параметри Варіанта 2
+    n1, x1_bar, S1 = 60, 12.4, 2.1   # A: QuickSort
+    n2, x2_bar, S2 = 60, 14.1, 1.8   # B: MergeSort
+    
+    # 1. Двовибірковий t-критерій Стьюдента (за зведеними параметрами)
+    Sp2 = ((n1 - 1) * (S1 ** 2) + (n2 - 1) * (S2 ** 2)) / (n1 + n2 - 2)
+    Sp = math.sqrt(Sp2)
+    t_obs = (x1_bar - x2_bar) / (Sp * math.sqrt(1.0 / n1 + 1.0 / n2))
+    df = n1 + n2 - 2
+    p_val_t = 2.0 * (1.0 - stats.t.cdf(abs(t_obs), df=df))
+    cohen_d = (x1_bar - x2_bar) / Sp
+    
+    print(f"A (QuickSort): x1 = {x1_bar} мс, S1 = {S1} | B (MergeSort): x2 = {x2_bar} мс, S2 = {S2}")
+    print(f"t_спост = {t_obs:.4f} (df={df}) | p-value = {p_val_t:.6f} | Cohen's d = {cohen_d:.4f}")
+    if p_val_t < alpha:
+        print("Висновок t-тесту: p-value < 0.05 -> Різниця між алгоритмами статистично значуща (QuickSort швидший).")
+        
+    # 2. Парна кореляція та лінійна регресія: час Y (мс) від розміру масиву X (тис. елементів)
+    X_size = np.linspace(10, 200, 60)
+    Y_time = 2.5 + 0.095 * X_size + np.random.normal(0, 1.4, 60)
+    
+    r_pearson, p_val_r = stats.pearsonr(X_size, Y_time)
+    R2 = r_pearson ** 2
+    beta1 = r_pearson * (np.std(Y_time, ddof=1) / np.std(X_size, ddof=1))
+    beta0 = np.mean(Y_time) - beta1 * np.mean(X_size)
+    Y_pred = beta0 + beta1 * X_size
+    
+    print(f"Парна регресія: Y_hat = {beta0:.4f} + {beta1:.4f} * X")
+    print(f"Кореляція Пірсона r = {r_pearson:.4f} (p = {p_val_r:.2e}) | Детермінація R^2 = {R2:.4f}\n")
+    
+    # Графік регресії
+    plt.figure(figsize=(8, 5))
+    plt.scatter(X_size, Y_time, color='green', alpha=0.7, label='Експериментальні заміри')
+    plt.plot(X_size, Y_pred, color='red', linewidth=2, label=f'Регресія: y = {beta0:.2f} + {beta1:.3f}x (R²={R2:.3f})')
+    plt.title("Блок 2: Залежність часу сортування від розміру масиву")
+    plt.xlabel("Розмір масиву X, тис. елементів")
+    plt.ylabel("Час виконання Y, мс")
+    plt.grid(True, linestyle='--', alpha=0.6)
+    plt.legend()
+    plt.savefig("graphics/block2_sorting_reg.png", dpi=300)
+    plt.close()
+
 if __name__ == "__main__":
     run_block_1()
+    run_block_2()
