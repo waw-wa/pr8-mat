@@ -187,9 +187,39 @@ def run_block_3():
     plt.savefig("graphics/block3_mult_reg.png", dpi=300)
     plt.close()
 
+# =============================================================================
+# БЛОК 4: Варіант 8 (Швидкість БД vs обсяг індексу, кореляція Спірмена)
+# =============================================================================
+def run_block_4():
+    print("=== БЛОК 4: Варіант 8 (Швидкість БД vs обсяг індексу, n=25) ===")
+    n = 25
+    # Моделюємо розмір індексу X (ГБ) та нелінійно зростаючий час запиту Y (мс)
+    index_size_gb = np.sort(np.random.uniform(0.5, 45.0, n))
+    query_time_ms = 4.0 + 1.8 * np.sqrt(index_size_gb) + 0.04 * (index_size_gb ** 1.4) + np.random.normal(0, 1.2, n)
+    
+    # Рангова кореляція Спірмена
+    rho_spearman, p_val_s = stats.spearmanr(index_size_gb, query_time_ms)
+    
+    print(f"Кількість досліджених таблиць БД: n = {n}")
+    print(f"Коефіцієнт рангової кореляції Спірмена rho = {rho_spearman:.4f}")
+    print(f"Рівень значущості p-value = {p_val_s:.2e}")
+    if p_val_s < 0.05:
+        print("Висновок: Існує сильний статистично значущий монотонний зв'язок між обсягом індексу та часом запиту.\n")
+        
+    # Графік
+    plt.figure(figsize=(8, 5))
+    plt.scatter(index_size_gb, query_time_ms, color='purple', s=50, alpha=0.8, label='Таблиці БД (n=25)')
+    plt.title(f"Блок 4: Залежність часу запиту БД від розміру індексу (rho = {rho_spearman:.3f})")
+    plt.xlabel("Розмір індексу X, ГБ")
+    plt.ylabel("Час виконання запиту Y, мс")
+    plt.grid(True, linestyle='--', alpha=0.6)
+    plt.legend()
+    plt.savefig("graphics/block4_spearman_db.png", dpi=300)
+    plt.close()
 
 
 if __name__ == "__main__":
     run_block_1()
     run_block_2()
     run_block_3()
+    run_block_4()
