@@ -123,6 +123,73 @@ def run_block_2():
     plt.savefig("graphics/block2_sorting_reg.png", dpi=300)
     plt.close()
 
+# =============================================================================
+# БЛОК 3: Множинна лінійна регресія та дисперсійний аналіз ANOVA
+# =============================================================================
+def run_block_3():
+    print("=== БЛОК 3: Множинна регресія (CPU, Запити БД -> Час відгуку) та ANOVA ===")
+    n = 100
+    # 1. Генерація даних: Y = 10 + 0.5*X1 + 1.2*X2 + eps
+    X1 = np.random.uniform(20, 90, n)       # CPU (%)
+    X2 = np.random.uniform(5, 50, n)        # Запити до БД
+    eps = np.random.normal(0, 4.0, n)       # Шум N(0, 4^2)
+    Y = 10.0 + 0.5 * X1 + 1.2 * X2 + eps
+    
+    # 2. Оцінка коефіцієнтів beta_0, beta_1, beta_2 методом найменших квадратів (МНК)
+    X_design = np.column_stack([np.ones(n), X1, X2])
+    betas, _, _, _ = np.linalg.lstsq(X_design, Y, rcond=None)
+    b0, b1, b2 = betas
+    Y_hat = X_design @ betas
+    residuals = Y - Y_hat
+    
+    # 3. Коефіцієнт детермінації R^2 та скоригований R^2_adj
+    p_vars = 2  # Кількість предикторів (X1, X2)
+    SS_tot = np.sum((Y - np.mean(Y)) ** 2)
+    SS_res = np.sum(residuals ** 2)
+    SS_reg = SS_tot - SS_res
+    
+    R2 = 1.0 - (SS_res / SS_tot)
+    R2_adj = 1.0 - (1.0 - R2) * (n - 1) / (n - p_vars - 1)
+    
+    # 4. Дисперсійний аналіз ANOVA (F-критерій Фішера)
+    df_reg = p_vars
+    df_res = n - p_vars - 1
+    MS_reg = SS_reg / df_reg
+    MS_res = SS_res / df_res
+    F_stat = MS_reg / MS_res
+    p_val_F = 1.0 - stats.f.cdf(F_stat, dfn=df_reg, dfd=df_res)
+    
+    print(f"Оцінена модель: Y_hat = {b0:.4f} + {b1:.4f}*X1 + {b2:.4f}*X2")
+    print(f"R^2 = {R2:.4f} | Скоригований R^2_adj = {R2_adj:.4f}")
+    print(f"ANOVA: F-статистика = {F_stat:.2f} (df1={df_reg}, df2={df_res}) | p-value = {p_val_F:.2e}")
+    if p_val_F < 0.05:
+        print("Висновок ANOVA: p-value < 0.05 -> Рівняння регресії статистично значуще.\n")
+        
+    # 5. Графіки Y vs Y_hat та залишків e_i = y_i - y_hat_i
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+    
+    ax1.scatter(Y, Y_hat, color='green', alpha=0.7)
+    ax1.plot([Y.min(), Y.max()], [Y.min(), Y.max()], 'r--', label='Ідеальний прогноз Y = Y_hat')
+    ax1.set_title("Фактичні Y vs Прогнозовані Y_hat")
+    ax1.set_xlabel("Фактичний час відгуку Y, мс")
+    ax1.set_ylabel("Прогноз моделі Y_hat, мс")
+    ax1.grid(True, linestyle='--', alpha=0.6)
+    ax1.legend()
+    
+    ax2.scatter(Y_hat, residuals, color='orange', alpha=0.7)
+    ax2.axhline(0, color='black', linestyle='--')
+    ax2.set_title("Графік залишків моделі (e_i = y_i - y_hat_i)")
+    ax2.set_xlabel("Прогнозоване значення Y_hat, мс")
+    ax2.set_ylabel("Залишки e_i, мс")
+    ax2.grid(True, linestyle='--', alpha=0.6)
+    
+    plt.tight_layout()
+    plt.savefig("graphics/block3_mult_reg.png", dpi=300)
+    plt.close()
+
+
+
 if __name__ == "__main__":
     run_block_1()
     run_block_2()
+    run_block_3()
